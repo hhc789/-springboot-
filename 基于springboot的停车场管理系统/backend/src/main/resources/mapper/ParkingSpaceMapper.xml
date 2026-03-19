@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.ParkingSpaceMapper">
+    <resultMap id="BaseResultMap" type="com.parking.entity.ParkingSpace">
+        <id column="id" property="id"/>
+        <result column="zone_id" property="zoneId"/>
+        <result column="space_code" property="spaceCode"/>
+        <result column="space_number" property="spaceNumber"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_space (zone_id, space_code, space_number, status) VALUES (#{zoneId}, #{spaceCode}, #{spaceNumber}, #{status})
+    </insert>
+    <update id="updateById">
+        UPDATE parking_space SET space_code = #{spaceCode}, space_number = #{spaceNumber}, status = #{status} WHERE id = #{id}
+    </update>
+    <delete id="deleteById">DELETE FROM parking_space WHERE id = #{id}</delete>
+    <select id="selectById" resultMap="BaseResultMap">SELECT * FROM parking_space WHERE id = #{id}</select>
+    <select id="selectByZoneId" resultMap="BaseResultMap">SELECT * FROM parking_space WHERE zone_id = #{zoneId} ORDER BY space_number</select>
+    <select id="selectByZoneIdAndStatus" resultMap="BaseResultMap">
+        SELECT * FROM parking_space WHERE zone_id = #{zoneId} AND status = #{status} ORDER BY space_number
+    </select>
+    <select id="countByZoneIdAndStatus" resultType="int">
+        SELECT COUNT(*) FROM parking_space WHERE zone_id = #{zoneId} AND status = #{status}
+    </select>
+</mapper>

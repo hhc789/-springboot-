@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.ParkingOrderMapper">
+    <resultMap id="BaseResultMap" type="com.parking.entity.ParkingOrder">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="entry_record_id" property="entryRecordId"/>
+        <result column="user_id" property="userId"/>
+        <result column="plate_number" property="plateNumber"/>
+        <result column="zone_id" property="zoneId"/>
+        <result column="space_id" property="spaceId"/>
+        <result column="entry_time" property="entryTime"/>
+        <result column="exit_time" property="exitTime"/>
+        <result column="duration_minutes" property="durationMinutes"/>
+        <result column="billing_rule_id" property="billingRuleId"/>
+        <result column="original_amount" property="originalAmount"/>
+        <result column="discount_amount" property="discountAmount"/>
+        <result column="coupon_id" property="couponId"/>
+        <result column="final_amount" property="finalAmount"/>
+        <result column="pay_status" property="payStatus"/>
+        <result column="pay_type" property="payType"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="transaction_id" property="transactionId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_order (order_no, entry_record_id, user_id, plate_number, zone_id, space_id, entry_time, exit_time, duration_minutes,
+        billing_rule_id, original_amount, discount_amount, coupon_id, final_amount, pay_status, pay_type, pay_time, transaction_id)
+        VALUES (#{orderNo}, #{entryRecordId}, #{userId}, #{plateNumber}, #{zoneId}, #{spaceId}, #{entryTime}, #{exitTime}, #{durationMinutes},
+        #{billingRuleId}, #{originalAmount}, #{discountAmount}, #{couponId}, #{finalAmount}, #{payStatus}, #{payType}, #{payTime}, #{transactionId})
+    </insert>
+    <update id="updateById">
+        UPDATE parking_order SET pay_status = #{payStatus}, pay_type = #{payType}, pay_time = #{payTime}, transaction_id = #{transactionId} WHERE id = #{id}
+    </update>
+    <select id="selectById" resultMap="BaseResultMap">SELECT * FROM parking_order WHERE id = #{id}</select>
+    <select id="selectByOrderNo" resultMap="BaseResultMap">SELECT * FROM parking_order WHERE order_no = #{orderNo}</select>
+    <select id="selectByEntryRecordId" resultMap="BaseResultMap">SELECT * FROM parking_order WHERE entry_record_id = #{entryRecordId}</select>
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT * FROM parking_order WHERE 1=1
+        <if test="orderNo != null and orderNo != ''">AND order_no LIKE CONCAT('%', #{orderNo}, '%')</if>
+        <if test="payStatus != null">AND pay_status = #{payStatus}</if>
+        ORDER BY create_time DESC LIMIT #{offset}, #{limit}
+    </select>
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) FROM parking_order WHERE 1=1
+        <if test="orderNo != null and orderNo != ''">AND order_no LIKE CONCAT('%', #{orderNo}, '%')</if>
+        <if test="payStatus != null">AND pay_status = #{payStatus}</if>
+    </select>
+    <select id="sumPaidAmountByTimeRange" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(final_amount), 0) FROM parking_order WHERE pay_status = 1 AND pay_time &gt;= #{start} AND pay_time &lt; #{end}
+    </select>
+    <select id="countPaidByTimeRange" resultType="int">
+        SELECT COUNT(*) FROM parking_order WHERE pay_status = 1 AND pay_time &gt;= #{start} AND pay_time &lt; #{end}
+    </select>
+</mapper>

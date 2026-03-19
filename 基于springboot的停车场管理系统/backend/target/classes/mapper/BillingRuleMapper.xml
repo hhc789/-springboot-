@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.BillingRuleMapper">
+    <resultMap id="BaseResultMap" type="com.parking.entity.BillingRule">
+        <id column="id" property="id"/>
+        <result column="rule_name" property="ruleName"/>
+        <result column="rule_type" property="ruleType"/>
+        <result column="base_price" property="basePrice"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="free_minutes" property="freeMinutes"/>
+        <result column="max_daily_amount" property="maxDailyAmount"/>
+        <result column="peak_start_time" property="peakStartTime"/>
+        <result column="peak_end_time" property="peakEndTime"/>
+        <result column="peak_unit_price" property="peakUnitPrice"/>
+        <result column="is_default" property="isDefault"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO billing_rule (rule_name, rule_type, base_price, unit_price, free_minutes, max_daily_amount, peak_start_time, peak_end_time, peak_unit_price, is_default, status)
+        VALUES (#{ruleName}, #{ruleType}, #{basePrice}, #{unitPrice}, #{freeMinutes}, #{maxDailyAmount}, #{peakStartTime}, #{peakEndTime}, #{peakUnitPrice}, #{isDefault}, #{status})
+    </insert>
+    <update id="updateById">
+        UPDATE billing_rule SET rule_name = #{ruleName}, rule_type = #{ruleType}, base_price = #{basePrice}, unit_price = #{unitPrice},
+        free_minutes = #{freeMinutes}, max_daily_amount = #{maxDailyAmount}, peak_start_time = #{peakStartTime}, peak_end_time = #{peakEndTime},
+        peak_unit_price = #{peakUnitPrice}, is_default = #{isDefault}, status = #{status} WHERE id = #{id}
+    </update>
+    <delete id="deleteById">DELETE FROM billing_rule WHERE id = #{id}</delete>
+    <select id="selectById" resultMap="BaseResultMap">SELECT * FROM billing_rule WHERE id = #{id}</select>
+    <select id="selectAll" resultMap="BaseResultMap">SELECT * FROM billing_rule ORDER BY is_default DESC, id</select>
+    <select id="selectDefault" resultMap="BaseResultMap">SELECT * FROM billing_rule WHERE is_default = 1 AND status = 1 LIMIT 1</select>
+</mapper>

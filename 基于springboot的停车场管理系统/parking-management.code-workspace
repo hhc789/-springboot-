@@ -1,0 +1,10 @@
+{
+  "folders": [
+    { "path": ".", "name": "停车场管理系统" },
+    { "path": "backend", "name": "Backend (Java/Maven)" }
+  ],
+  "settings": {
+    "java.import.maven.enabled": true,
+    "java.configuration.updateBuildConfiguration": "automatic"
+  }
+}

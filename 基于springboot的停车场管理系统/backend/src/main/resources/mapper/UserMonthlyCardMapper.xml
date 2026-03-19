@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.UserMonthlyCardMapper">
+    <resultMap id="BaseResultMap" type="com.parking.entity.UserMonthlyCard">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="card_type_id" property="cardTypeId"/>
+        <result column="plate_number" property="plateNumber"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_monthly_card (user_id, card_type_id, plate_number, start_time, end_time, status)
+        VALUES (#{userId}, #{cardTypeId}, #{plateNumber}, #{startTime}, #{endTime}, #{status})
+    </insert>
+    <update id="updateById">
+        UPDATE user_monthly_card SET plate_number = #{plateNumber}, start_time = #{startTime}, end_time = #{endTime}, status = #{status} WHERE id = #{id}
+    </update>
+    <select id="selectById" resultMap="BaseResultMap">SELECT * FROM user_monthly_card WHERE id = #{id}</select>
+    <select id="selectByUserId" resultMap="BaseResultMap">SELECT * FROM user_monthly_card WHERE user_id = #{userId} ORDER BY end_time DESC</select>
+    <select id="selectValidByPlate" resultMap="BaseResultMap">
+        SELECT * FROM user_monthly_card WHERE plate_number = #{plateNumber} AND status = 1 AND start_time &lt;= #{now} AND end_time &gt;= #{now} LIMIT 1
+    </select>
+</mapper>

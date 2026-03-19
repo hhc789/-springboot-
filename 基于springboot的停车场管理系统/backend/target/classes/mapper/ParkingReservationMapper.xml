@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.ParkingReservationMapper">
+    <resultMap id="BaseResultMap" type="com.parking.entity.ParkingReservation">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="plate_number" property="plateNumber"/>
+        <result column="zone_id" property="zoneId"/>
+        <result column="space_id" property="spaceId"/>
+        <result column="reserved_start_time" property="reservedStartTime"/>
+        <result column="reserved_end_time" property="reservedEndTime"/>
+        <result column="deposit_amount" property="depositAmount"/>
+        <result column="deposit_paid" property="depositPaid"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_reservation (user_id, plate_number, zone_id, space_id, reserved_start_time, reserved_end_time, deposit_amount, deposit_paid, status)
+        VALUES (#{userId}, #{plateNumber}, #{zoneId}, #{spaceId}, #{reservedStartTime}, #{reservedEndTime}, #{depositAmount}, #{depositPaid}, #{status})
+    </insert>
+    <update id="updateById">
+        UPDATE parking_reservation SET plate_number = #{plateNumber}, zone_id = #{zoneId}, space_id = #{spaceId},
+        reserved_start_time = #{reservedStartTime}, reserved_end_time = #{reservedEndTime}, deposit_amount = #{depositAmount}, deposit_paid = #{depositPaid}, status = #{status} WHERE id = #{id}
+    </update>
+    <select id="selectById" resultMap="BaseResultMap">SELECT * FROM parking_reservation WHERE id = #{id}</select>
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT * FROM parking_reservation WHERE 1=1
+        <if test="userId != null">AND user_id = #{userId}</if>
+        <if test="status != null">AND status = #{status}</if>
+        ORDER BY create_time DESC LIMIT #{offset}, #{limit}
+    </select>
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) FROM parking_reservation WHERE 1=1
+        <if test="userId != null">AND user_id = #{userId}</if>
+        <if test="status != null">AND status = #{status}</if>
+    </select>
+    <select id="selectActiveByPlateAndTime" resultMap="BaseResultMap">
+        SELECT * FROM parking_reservation WHERE plate_number = #{plateNumber} AND status = 0
+        AND reserved_start_time &lt;= #{end} AND reserved_end_time &gt;= #{start} LIMIT 1
+    </select>
+</mapper>

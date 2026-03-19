@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.UserCouponMapper">
+    <resultMap id="BaseResultMap" type="com.parking.entity.UserCoupon">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="coupon_id" property="couponId"/>
+        <result column="order_id" property="orderId"/>
+        <result column="status" property="status"/>
+        <result column="receive_time" property="receiveTime"/>
+        <result column="use_time" property="useTime"/>
+    </resultMap>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_coupon (user_id, coupon_id, status) VALUES (#{userId}, #{couponId}, #{status})
+    </insert>
+    <update id="updateById">
+        UPDATE user_coupon SET order_id = #{orderId}, status = #{status}, use_time = #{useTime} WHERE id = #{id}
+    </update>
+    <select id="selectById" resultMap="BaseResultMap">SELECT * FROM user_coupon WHERE id = #{id}</select>
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM user_coupon WHERE user_id = #{userId}
+        <if test="status != null">AND status = #{status}</if>
+        ORDER BY receive_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.ParkingEntryRecordMapper">
+    <resultMap id="BaseResultMap" type="com.parking.entity.ParkingEntryRecord">
+        <id column="id" property="id"/>
+        <result column="plate_number" property="plateNumber"/>
+        <result column="zone_id" property="zoneId"/>
+        <result column="space_id" property="spaceId"/>
+        <result column="entry_time" property="entryTime"/>
+        <result column="entry_type" property="entryType"/>
+        <result column="reservation_id" property="reservationId"/>
+        <result column="monthly_card_id" property="monthlyCardId"/>
+        <result column="user_id" property="userId"/>
+        <result column="exit_time" property="exitTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_entry_record (plate_number, zone_id, space_id, entry_time, entry_type, reservation_id, monthly_card_id, user_id)
+        VALUES (#{plateNumber}, #{zoneId}, #{spaceId}, #{entryTime}, #{entryType}, #{reservationId}, #{monthlyCardId}, #{userId})
+    </insert>
+    <update id="updateById">
+        UPDATE parking_entry_record SET exit_time = #{exitTime} WHERE id = #{id}
+    </update>
+    <select id="selectById" resultMap="BaseResultMap">SELECT * FROM parking_entry_record WHERE id = #{id}</select>
+    <select id="selectUnExitByPlate" resultMap="BaseResultMap">SELECT * FROM parking_entry_record WHERE plate_number = #{plateNumber} AND exit_time IS NULL LIMIT 1</select>
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT * FROM parking_entry_record WHERE 1=1
+        <if test="plateNumber != null and plateNumber != ''">AND plate_number LIKE CONCAT('%', #{plateNumber}, '%')</if>
+        ORDER BY entry_time DESC LIMIT #{offset}, #{limit}
+    </select>
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) FROM parking_entry_record WHERE 1=1
+        <if test="plateNumber != null and plateNumber != ''">AND plate_number LIKE CONCAT('%', #{plateNumber}, '%')</if>
+    </select>
+    <select id="countUnExit" resultType="int">SELECT COUNT(*) FROM parking_entry_record WHERE exit_time IS NULL</select>
+    <select id="selectByEntryTimeRange" resultMap="BaseResultMap">
+        SELECT * FROM parking_entry_record WHERE entry_time &gt;= #{start} AND entry_time &lt; #{end} ORDER BY entry_time
+    </select>
+</mapper>
